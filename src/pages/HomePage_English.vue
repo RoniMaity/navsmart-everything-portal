@@ -189,12 +189,12 @@ export default defineComponent({
       searchTickets,
       // Data refs (static)
       center: { lat: 18.621407276412643, lng: 73.91214447495325 },
-      heroImages: ["src/assets/popular/lotus.jpg"],
+      heroImages: ["popular/lotus.jpg"],
       destinationItems: [
-        { image: "src/assets/popular/indiagate.jpg", name: "INDIA GATE" },
-        { image: "src/assets/popular/lotus.jpg", name: "LOTUS TEMPLE" },
-        { image: "src/assets/popular/qutub.jpg", name: "QUTUB MINAR" },
-        { image: "src/assets/popular/redfort.jpeg", name: "RED FORT" },
+        { image: "popular/indiagate.jpg", name: "INDIA GATE" },
+        { image: "popular/lotus.jpg", name: "LOTUS TEMPLE" },
+        { image: "popular/qutub.jpg", name: "QUTUB MINAR" },
+        { image: "popular/redfort.jpeg", name: "RED FORT" },
       ]
     };
   }
