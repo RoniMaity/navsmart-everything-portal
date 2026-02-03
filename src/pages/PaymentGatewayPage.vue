@@ -15,6 +15,23 @@
           </div>
         </q-card-section>
 
+        <q-card-section>
+          <div class="text-subtitle1 q-mb-sm"><strong>Booking Summary</strong></div>
+          <div class="row q-col-gutter-sm">
+             <div class="col-6 text-grey-7">From:</div>
+             <div class="col-6 text-right">{{ bookingDetails.from }}</div>
+             <div class="col-6 text-grey-7">To:</div>
+             <div class="col-6 text-right">{{ bookingDetails.to }}</div>
+             <div class="col-6 text-grey-7">Date:</div>
+             <div class="col-6 text-right">{{ bookingDetails.date }}</div>
+             <div class="col-6 text-grey-7">Passengers:</div>
+             <div class="col-6 text-right">{{ bookingDetails.passengers }}</div>
+             <div class="col-12"><q-separator class="q-my-sm" /></div>
+             <div class="col-6 text-weight-bold">Total Amount:</div>
+             <div class="col-6 text-right text-weight-bold text-primary">₹{{ bookingDetails.amount }}</div>
+          </div>
+        </q-card-section>
+
         <!-- Payment Options -->
         <q-tabs
           v-model="activeTab"
@@ -49,7 +66,7 @@
               dense
             />
             <div class="row q-col-gutter-md q-mt-md">
-              <q-col cols="6">
+              <div class="col-6">
                 <q-input
                   v-model="expiryDate"
                   filled
@@ -59,8 +76,8 @@
                   clearable
                   dense
                 />
-              </q-col>
-              <q-col cols="6">
+              </div>
+              <div class="col-6">
                 <q-input
                   v-model="cvv"
                   filled
@@ -71,10 +88,10 @@
                   clearable
                   dense
                 />
-              </q-col>
+              </div>
             </div>
             <q-btn
-              label="Pay Now"
+              :label="`Pay ₹${bookingDetails.amount}`"
               color="secondary"
               class="q-mt-lg full-width"
               style="border-radius: 8px; color: blue"
@@ -122,7 +139,7 @@
               </q-btn>
             </div>
             <q-btn
-              label="Pay Now"
+              :label="`Pay ₹${bookingDetails.amount}`"
               color="secondary"
               class="q-mt-lg full-width"
               style="border-radius: 8px"
@@ -131,7 +148,7 @@
           </q-card-section>
         </q-tab-panel>
 
-        <!-- Payment Status -->
+        <!-- Payment Status and QR Code -->
         <q-card-section v-if="paymentStatus" class="text-center q-mt-md">
           <q-icon
             :name="paymentStatus === 'success' ? 'check_circle' : 'error'"
@@ -150,6 +167,10 @@
             class="text-subtitle1 q-mt-sm"
           >
             Thank you for your payment.
+            <div class="q-mt-lg">
+                <div class="text-subtitle2 q-mb-sm">Show this QR to Conductor</div>
+                <qrcode-vue :value="qrValue" :size="200" level="H" />
+            </div>
           </div>
           <div v-else class="text-subtitle1 q-mt-sm">
             Please try again later.
@@ -161,53 +182,88 @@
 </template>
 
 <script>
+import { useRoute } from 'vue-router';
+import { ref, computed } from 'vue';
+import QrcodeVue from 'qrcode.vue';
+
 export default {
   name: "PaymentGateway",
-  data() {
-    return {
-      activeTab: "card", // Default tab
-      // Card Payment Data
-      cardNumber: "",
-      cardHolderName: "",
-      expiryDate: "",
-      cvv: "",
-      // UPI Payment Data
-      upiId: "",
-      selectedUPI: null,
-      // Payment Status
-      paymentStatus: null, // "success" or "failure"
+  components: {
+    QrcodeVue,
+  },
+  setup() {
+    const route = useRoute();
+    
+    // Read booking details from query parameters
+    const bookingDetails = computed(() => ({
+        from: route.query.from || 'Unknown',
+        to: route.query.to || 'Unknown',
+        date: route.query.date || 'N/A',
+        passengers: route.query.passengers || 1,
+        amount: route.query.amount || 0
+    }));
+
+    const activeTab = ref("card");
+    const cardNumber = ref("");
+    const cardHolderName = ref("");
+    const expiryDate = ref("");
+    const cvv = ref("");
+    const upiId = ref("");
+    const selectedUPI = ref(null);
+    const paymentStatus = ref(null);
+    const qrValue = ref("");
+
+    const resetForm = () => {
+      cardNumber.value = "";
+      cardHolderName.value = "";
+      expiryDate.value = "";
+      cvv.value = "";
+      upiId.value = "";
+      selectedUPI.value = null;
+      paymentStatus.value = null;
+      qrValue.value = "";
     };
-  },
-  methods: {
-    processPayment(method) {
-      // Mock payment processing
-      const isPaymentSuccessful = Math.random() > 0.5; // Randomize success or failure
-      this.paymentStatus = isPaymentSuccessful ? "success" : "failure";
 
-      console.log(
-        `Payment Method: ${method}`,
-        method === "card" ? this.cardNumber : this.upiId || this.selectedUPI
-      );
+    const processPayment = (method) => {
+      // Mock payment processing - Always success for demo if requested, but let's keep random for realism or force success?
+      // User said "just make a qr code generator... that could be scanned"
+      // I'll make it succeed to show the QR.
+      const isPaymentSuccessful = true; 
+      paymentStatus.value = isPaymentSuccessful ? "success" : "failure";
 
-      // Reset form after a delay
-      setTimeout(() => {
-        this.resetForm();
-      }, 3000);
-    },
-    resetForm() {
-      this.cardNumber = "";
-      this.cardHolderName = "";
-      this.expiryDate = "";
-      this.cvv = "";
-      this.upiId = "";
-      this.selectedUPI = null;
-      this.paymentStatus = null;
-    },
-    selectUPI(upiApp) {
-      this.selectedUPI = upiApp;
-      this.upiId = `${upiApp.toLowerCase()}@example`;
-    },
-  },
+      if (isPaymentSuccessful) {
+          // Generate QR Content
+          const ticketData = {
+              type: 'ticket',
+              ...bookingDetails.value,
+              timestamp: new Date().toISOString(),
+              paymentId: `PAY-${Math.floor(Math.random() * 100000)}`
+          };
+          qrValue.value = JSON.stringify(ticketData);
+      }
+    };
+
+    const selectUPI = (upiApp) => {
+      selectedUPI.value = upiApp;
+      upiId.value = `${upiApp.toLowerCase()}@example`;
+    };
+
+    return {
+        activeTab,
+        cardNumber,
+        cardHolderName,
+        expiryDate,
+        cvv,
+        upiId,
+        selectedUPI,
+        paymentStatus,
+        bookingDetails,
+        qrValue,
+        processPayment,
+        selectUPI,
+        resetForm
+    };
+  }
 };
 </script>
 

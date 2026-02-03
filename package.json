@@ -1,8 +1,8 @@
 {
-  "name": "quasar-project",
+  "name": "customers-portal",
   "version": "0.0.1",
-  "description": "A Quasar Project",
-  "productName": "Quasar App",
+  "description": "Customers Portal",
+  "productName": "Customers Portal",
   "author": "byte_knightz",
   "private": true,
   "scripts": {
@@ -13,16 +13,19 @@
     "build": "quasar build"
   },
   "dependencies": {
-    "@fawmi/vue-google-maps": "^0.9.79",
     "@quasar/extras": "^1.16.4",
     "@supabase/supabase-js": "^2.47.3",
+    "@vue-leaflet/vue-leaflet": "^0.10.1",
+    "axios": "^1.13.4",
     "chart.js": "^4.4.7",
+    "leaflet": "^1.9.4",
+    "nodemon": "^3.1.11",
+    "qrcode.vue": "^3.7.0",
     "quasar": "^2.17.4",
     "typewriter-effect": "^2.21.0",
     "vue": "^3.4.18",
     "vue-router": "^4.0.12",
     "vue-typer": "^1.2.0",
-    "vue3-google-map": "^0.21.0",
     "vue3-qrcode-reader": "^0.0.1"
   },
   "devDependencies": {

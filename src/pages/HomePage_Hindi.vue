@@ -15,7 +15,13 @@
       <q-card class="search-card">
         <q-item>
           <q-item-section>
-            <q-input outlined dense v-model="source" placeholder="स्रोत" />
+            <q-input
+              outlined
+              dense
+              v-model="source"
+              name="source"
+              placeholder="स्रोत"
+            />
           </q-item-section>
           <q-item-section side style="padding: 0">
             <q-btn flat round @click="swapLocations" icon="swap_horiz" />
@@ -25,11 +31,18 @@
               outlined
               dense
               v-model="destination"
+              name="destination"
               placeholder="गंतव्य"
             />
           </q-item-section>
           <q-item-section>
-            <q-input outlined dense v-model="busNumber" placeholder="बस नं." />
+            <q-input
+              outlined
+              dense
+              v-model="busNumber"
+              name="busNumber"
+              placeholder="बस नं."
+            />
           </q-item-section>
           <q-item-section>
             <q-btn @click="searchBus" label="खोज" class="search-btn" />

@@ -28,16 +28,19 @@
 
     <!-- Google Map Section in Footer -->
     <div class="map-box">
-      <GoogleMap
-        api-key="AIzaSyCX7YZQFXhOtlyC-El4uG9baq4qSY68MZg"
-        style="width: 100%; height: 100%"
-        :center="{
-          lat: 28.6448,
-          lng: 77.216721,
-        }"
-        :zoom="10"
+      <l-map
+        ref="map"
+        v-model:zoom="zoom"
+        :center="[28.6448, 77.216721]"
+        :use-global-leaflet="false"
+        style="height: 100%; width: 100%"
       >
-      </GoogleMap>
+        <l-tile-layer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          layer-type="base"
+          name="OpenStreetMap"
+        ></l-tile-layer>
+      </l-map>
     </div>
   </footer>
   <div class="social-media">
@@ -50,7 +53,11 @@
 </template>
 
 <script setup>
-import { GoogleMap } from "vue3-google-map";
+import "leaflet/dist/leaflet.css";
+import { LMap, LTileLayer } from "@vue-leaflet/vue-leaflet";
+import { ref } from "vue";
+
+const zoom = ref(10);
 </script>
 
 <style scoped>
@@ -59,7 +66,7 @@ import { GoogleMap } from "vue3-google-map";
   flex-wrap: wrap;
   justify-content: space-between;
   padding: 30px;
-  background-color:  rgba(4, 9, 83, 0.928);
+  background-color: rgba(4, 9, 83, 0.928);
   color: white;
   margin-top: 50px;
 }

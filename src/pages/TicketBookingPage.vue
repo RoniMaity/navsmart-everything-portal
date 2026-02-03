@@ -2,59 +2,72 @@
   <q-page class="scrollable-page">
     <div class="q-pa-md">
       <!-- Booking Card -->
-      <q-card class="q-ma-md" style="max-width: 600px; margin: auto; border-radius: 10px;">
-        <q-card-section style="background-color:whitesmoke;">
+      <q-card
+        class="q-ma-md"
+        style="max-width: 80%; margin: auto; border-radius: 10px"
+      >
+        <q-card-section style="background-color: whitesmoke">
           <p
             style="
               text-align: center;
-              background-color:orange;
+              background-color: orange;
               height: 70px;
               font-size: 20px;
               color: white;
               padding-top: 10px;
-              font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+              font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman',
+                serif;
               border-radius: 10px 10px 0 0;
             "
           >
             BOOKING TICKET
           </p>
           <div class="q-my-md q-gutter-md row no-wrap justify-center">
-            <q-input
+            <q-select
               v-model="fromBusStop"
+              :options="stopsOptions"
               filled
               label="From"
+              option-label="label"
               placeholder="From Bus-Stop"
-              :error="fromBusStop === ''"
-              :error-message="'Please enter a valid starting point'"
-              style="width: 100%; max-width: 250px;"
+              :error="!fromBusStop"
+              :error-message="'Please select a starting point'"
+              style="width: 100%; max-width: 250px"
+              map-options
             />
             <q-btn round flat icon="directions_bus" class="q-mx-sm" />
-            <q-input
+            <q-select
               v-model="toBusStop"
+              :options="stopsOptions"
               filled
               label="To"
+              option-label="label"
               placeholder="To Bus-Stop"
-              :error="toBusStop === ''"
-              :error-message="'Please enter a valid destination'"
-              style="width: 100%; max-width: 250px;"
+              :error="!toBusStop"
+              :error-message="'Please select a destination'"
+              style="width: 100%; max-width: 250px"
+              map-options
             />
           </div>
         </q-card-section>
-        <q-card-section style="background-color:whitesmoke;">
+        <q-card-section style="background-color: whitesmoke">
           <q-input
             v-model="journeyDate"
+            name="journeyDate"
             filled
             label="Journey Date"
             type="date"
-            style="width: 100%;"
+            style="width: 100%"
             :error="journeyDate === ''"
             :error-message="'Please select a journey date'"
           />
 
           <!-- Number of Passengers -->
-           <div style="background-color: whitesmoke">No of Passenger</div>
-          <q-row class="q-mt-md items-center">
-            <q-col class="text-center">
+          <div style="background-color: whitesmoke; margin-top: 20px">
+            No of Passenger
+          </div>
+          <div class="row q-mt-md items-center">
+            <div class="col text-center">
               <div class="row justify-center items-center">
                 <!-- Minus Button -->
                 <q-btn
@@ -64,7 +77,7 @@
                   round
                   @click="decreasePassengers"
                   :disable="noofpassengers <= 1"
-                  style="background-color: whitesmoke;"
+                  style="background-color: whitesmoke"
                 />
 
                 <!-- Passenger Count -->
@@ -79,154 +92,156 @@
                   @click="increasePassengers"
                 />
               </div>
-            </q-col>
-          </q-row>
+            </div>
+          </div>
         </q-card-section>
 
         <!-- Total Fare Calculation -->
         <q-separator />
-        <q-card-section style="background-color: whitesmoke;">
+        <q-card-section style="background-color: whitesmoke">
           <div>
             <p><strong>Total Fare:</strong> ₹{{ totalFare }}</p>
           </div>
         </q-card-section>
 
         <!-- Checkout Button -->
-        <q-card-actions align="center" style="background-color: whitesmoke;">
+        <q-card-actions align="center" style="background-color: whitesmoke">
           <q-btn
             label="Pay Now"
             color="primary"
             @click="payNow"
             :disabled="!canSubmit"
-            style="width: 150px; font-size: 16px; background-color: #00796b; border-radius: 5px;"
-            outlined dense to="paymentgateway"
+            style="
+              width: 150px;
+              font-size: 16px;
+              background-color: #00796b;
+              border-radius: 5px;
+            "
+            outlined
+            dense
           />
         </q-card-actions>
-      </q-card>
-
-      <!-- Carousel Card for Interactive Experience -->
-      <q-card class="q-ma-md q-mt-lg" style="max-width: 600px; margin: auto; border-radius: 10px; margin-top: 50px;">
-        <q-card-section>
-          <p
-            style="
-              text-align: center;
-              background-color: #1b263b;
-              height: 70px;
-              font-size: 20px;
-              color: white;
-              padding-top: 10px;
-              font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
-              border-radius: 10px 10px 0 0;
-            "
-          >
-            EXPLORE OUR SERVICES
-          </p>
-
-          <q-carousel
-            v-model="slide"
-            control-color="primary"
-            animated
-            class="q-mt-md"
-            style="max-width: 100%; height: 300px;"
-          >
-            <q-carousel-slide
-              v-for="(image, index) in images"
-              :key="index"
-              :name="index"
-              :img-src="image"
-              :alt="'Service Image ' + (index + 1)"
-            />
-          </q-carousel>
-        </q-card-section>
-      </q-card>
-
-      <q-card class="q-ma-md q-mt-lg" style="max-width: 600px; margin: auto; border-radius: 10px; margin-top: 50px;">
-        <q-card-section>
-          <p
-            style="
-              text-align: center;
-              background-color: #1b263b;
-              height: 70px;
-              font-size: 20px;
-              color: white;
-              padding-top: 10px;
-              font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
-              border-radius: 10px 10px 0 0;
-            "
-          >
-          </p>
-
-          <q-carousel
-            v-model="slide"
-            control-color="primary"
-            animated
-            class="q-mt-md"
-            style="max-width: 100%; height: 300px;"
-          >
-            <q-carousel-slide
-              v-for="(image, index) in images"
-              :key="index"
-              :name="index"
-              :img-src="image"
-              :alt="'Service Image ' + (index + 1)"
-            />
-          </q-carousel>
-        </q-card-section>
       </q-card>
     </div>
   </q-page>
 </template>
 <script>
+import { ref, onMounted, computed } from "vue";
+import axios from "axios";
+import { useQuasar } from "quasar";
+import { useRouter, useRoute } from "vue-router";
+
 export default {
   name: "BusTicketBooking",
-  data() {
-    return {
-      fromBusStop: "",
-      toBusStop: "",
-      journeyDate: "",
-      noofpassengers: 1,
-      fare: 10,
-      slide: 0,
-      images: [
-        "src/assets/hero2.jpg",
-        "src/assets/hero3.jpg",
-        "src/assets/hero1.jpeg",
-      ],
-      currentYear: new Date().getFullYear(),
+  setup() {
+    const $q = useQuasar();
+    const router = useRouter();
+    const route = useRoute();
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+
+    const fromBusStop = ref(null);
+    const toBusStop = ref(null);
+    const journeyDate = ref("");
+    const noofpassengers = ref(1);
+    const stopsOptions = ref([]);
+    const allStops = ref([]);
+
+    const loadStops = async () => {
+      try {
+        const response = await axios.get(`${API_URL}/stops`); // Public endpoint
+        allStops.value = response.data;
+        stopsOptions.value = allStops.value.map(stop => ({
+            label: stop.name,
+            value: stop.id
+        }));
+
+        // Pre-select from query params if available
+        const queryFrom = route.query.from;
+        const queryTo = route.query.to;
+        
+        if (queryFrom) {
+            const found = stopsOptions.value.find(o => o.value === queryFrom);
+            if (found) fromBusStop.value = found;
+        }
+        if (queryTo) {
+            const found = stopsOptions.value.find(o => o.value === queryTo);
+            if (found) toBusStop.value = found;
+        }
+
+      } catch (error) {
+        console.error("Error loading stops:", error);
+        $q.notify({ type: 'negative', message: 'Failed to load bus stops' });
+      }
     };
-  },
-  computed: {
-    totalFare() {
-      return this.noofpassengers * this.fare;
-    },
-    canSubmit() {
+
+    onMounted(() => {
+        loadStops();
+    });
+
+    const increasePassengers = () => {
+      noofpassengers.value++;
+    };
+
+    const decreasePassengers = () => {
+      if (noofpassengers.value > 1) {
+        noofpassengers.value--;
+      }
+    };
+
+    // Fare calculation logic (simplified for now: Base 10 + 5 per stop difference if route logic existed, else flat 20)
+    // For a real system, we'd need to find a route connecting these two stops and calculate distance.
+    const farePerPerson = computed(() => {
+        return 20; // Flat rate for MVP
+    });
+
+    const totalFare = computed(() => {
+      return noofpassengers.value * farePerPerson.value;
+    });
+
+    const canSubmit = computed(() => {
       return (
-        this.fromBusStop !== "" &&
-        this.toBusStop !== "" &&
-        this.journeyDate !== "" &&
-        this.noofpassengers > 0
+        fromBusStop.value &&
+        toBusStop.value &&
+        fromBusStop.value !== toBusStop.value &&
+        journeyDate.value !== "" &&
+        noofpassengers.value > 0
       );
-    },
-  },
-  methods: {
-    increasePassengers() {
-      this.noofpassengers++;
-    },
-    decreasePassengers() {
-      if (this.noofpassengers > 1) {
-        this.noofpassengers--;
-      }
-    },
-    payNow() {
-      if (this.canSubmit) {
-        alert(`Total Fare: ₹${this.totalFare}. Proceeding to payment...`);
+    });
+
+    const payNow = () => {
+      if (canSubmit.value) {
+        // Pass data to payment gateway (could be via store or query params, using query params for simplicity)
+        router.push({
+            path: '/ticket/paymentgateway',
+            query: {
+                from: fromBusStop.value.label,
+                to: toBusStop.value.label, // Send Labels for display
+                date: journeyDate.value,
+                passengers: noofpassengers.value,
+                amount: totalFare.value
+            }
+        });
       } else {
-        alert("Please fill out all fields correctly.");
+        $q.notify({ type: 'warning', message: 'Please fill all fields correctly.' });
       }
-    },
-  },
+    };
+
+    return {
+        fromBusStop,
+        toBusStop,
+        journeyDate,
+        noofpassengers,
+        stopsOptions,
+        totalFare,
+        canSubmit,
+        increasePassengers,
+        decreasePassengers,
+        payNow
+    };
+  }
 };
 </script>
+
 <style scoped>
 .q-page {
   min-height: 100vh;
@@ -264,14 +279,5 @@ export default {
 
 .q-btn:hover {
   background-color: #004d40;
-}
-
-.q-carousel {
-  max-width: 100%;
-  height: 300px;
-}
-
-.q-carousel-slide img {
-  object-fit: cover;
 }
 </style>

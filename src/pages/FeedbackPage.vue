@@ -4,11 +4,9 @@
       <!-- Feedbacks Section -->
       <!-- <pre style="text-align: left">{{ feedbacks }}</pre> -->
 
-
       <!-- Header Section -->
       <div class="header">
-        <div class="logo-placeholder">
-        </div>
+        <div class="logo-placeholder"></div>
         <h1>HELP US GET BETTER</h1>
         <p class="intro">Have some suggestions? Share with us your thoughts!</p>
         <p class="subtext">
@@ -25,6 +23,7 @@
           <label for="name_input">Name <span class="required">*</span></label>
           <q-input
             id="name_input"
+            name="name"
             v-model.lazy.trim="name"
             filled
             placeholder="Enter your name"
@@ -36,6 +35,7 @@
           <label for="email_input">Email <span class="required">*</span></label>
           <q-input
             id="email_input"
+            name="email"
             v-model="email"
             filled
             type="email"
@@ -50,6 +50,7 @@
           >
           <q-input
             id="phone_input"
+            name="phone"
             v-model="phone"
             filled
             type="number"
@@ -66,6 +67,7 @@
           >
           <q-input
             id="suggestion_input"
+            name="suggestion"
             v-model="suggestion"
             filled
             type="textarea"
@@ -85,6 +87,7 @@
             <label for="bus_no_input">Bus Route Number</label>
             <q-input
               id="bus_no_input"
+              name="busNo"
               v-model="busNo"
               filled
               placeholder="Enter the bus route number"
@@ -94,6 +97,7 @@
             <label for="journey_time_input">Time of Journey</label>
             <q-input
               id="journey_time_input"
+              name="journeyTime"
               v-model="journeyTime"
               filled
               type="time"
@@ -105,6 +109,7 @@
             >
             <q-input
               id="complaint_details"
+              name="complaintDetails"
               v-model="complaintDetails"
               filled
               type="textarea"
@@ -141,11 +146,7 @@
 </template>
 
 <script>
-import { createClient } from "@supabase/supabase-js";
-
-const supabaseUrl = "https://codnrccajpjpchleelag.supabase.co";
-const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNvZG5yY2NhanBqcGNobGVlbGFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzIxODM3MTYsImV4cCI6MjA0Nzc1OTcxNn0.Ymu1E_rzARqGolgHNxWiDmF2lchesA9Prngjk6lya6Y";
-const supabase = createClient(supabaseUrl, supabaseKey);
+import { supabase } from "boot/supabase";
 
 export default {
   data() {

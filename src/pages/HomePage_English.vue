@@ -12,19 +12,57 @@
       <q-card>
         <q-item>
           <q-item-section>
-            <q-input outlined dense v-model="source" placeholder="Source" />
+            <q-select
+              outlined
+              dense
+              v-model="source"
+              :options="stopsOptions"
+              option-label="label"
+              placeholder="Source"
+              map-options
+              use-input
+              input-debounce="0"
+              @filter="filterStops"
+              fill-input
+              hide-selected
+            />
           </q-item-section>
           <q-item-section side style="padding: 0">
             <q-btn flat round @click="swapLocations" icon="swap_horiz" />
           </q-item-section>
           <q-item-section>
-            <q-input outlined dense v-model="destination" placeholder="Destination" />
+            <q-select
+              outlined
+              dense
+              v-model="destination"
+              :options="stopsOptions"
+              option-label="label"
+              placeholder="Destination"
+              map-options
+              use-input
+              input-debounce="0"
+              @filter="filterStops"
+              fill-input
+              hide-selected
+            />
           </q-item-section>
           <q-item-section>
-            <q-input outlined dense v-model="busNumber" placeholder="Bus no." />
+            <q-input
+              outlined
+              dense
+              v-model="busNumber"
+              name="busNumber"
+              placeholder="Bus no."
+            />
           </q-item-section>
           <q-item-section>
-            <q-btn outlined dense to="ticket"  label="Search" class="search-btn" />
+            <q-btn
+              outlined
+              dense
+              @click="searchTickets"
+              label="Search"
+              class="search-btn"
+            />
           </q-item-section>
         </q-item>
       </q-card>
@@ -58,15 +96,24 @@
 <script>
 import { defineComponent, onMounted, ref } from "vue";
 import Typewriter from "typewriter-effect/dist/core";
+import axios from "axios";
+import { useRouter } from "vue-router";
 
 export default defineComponent({
   setup() {
     const typingText = ref(null);
+    const router = useRouter();
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
-    onMounted(() => {
-      new Typewriter(typingText.value, {
-        loop: true,
-      })
+    const source = ref(null);
+    const destination = ref(null);
+    const busNumber = ref("");
+    const stopsOptions = ref([]);
+
+    const allStops = ref([]);
+
+    onMounted(async () => {
+       new Typewriter(typingText.value, { loop: true })
         .typeString("Find your bus route easily")
         .pauseFor(2000)
         .deleteAll()
@@ -76,47 +123,81 @@ export default defineComponent({
         .typeString("Plan your trip with ease")
         .pauseFor(2000)
         .start();
+
+       // Load stops
+       try {
+        const response = await axios.get(`${API_URL}/stops`);
+        allStops.value = response.data.map(stop => ({
+            label: stop.name,
+            value: stop.id
+        }));
+        stopsOptions.value = allStops.value;
+      } catch (error) {
+        console.error("Error loading stops:", error);
+      }
     });
+
+    const filterStops = (val, update) => {
+      if (val === '') {
+        update(() => {
+          stopsOptions.value = allStops.value;
+        });
+        return;
+      }
+
+      update(() => {
+        const needle = val.toLowerCase();
+        stopsOptions.value = allStops.value.filter(v => 
+          v.label.toLowerCase().indexOf(needle) > -1
+        );
+      });
+    };
+    
+    const showItems = ref(false);
+
+    const bounceImage = () => {
+      setTimeout(() => { showItems.value = true; }, 500);
+    };
+
+    const swapLocations = () => {
+      const temp = source.value;
+      source.value = destination.value;
+      destination.value = temp;
+    };
+
+    const searchTickets = () => {
+        // Navigate to ticket page with pre-filled data if selected
+        router.push({
+            path: 'ticket',
+            query: {
+                from: source.value ? source.value.value : undefined, // pass ID
+                to: destination.value ? destination.value.value : undefined // pass ID
+            }
+        });
+    };
+
     return {
       typingText,
-    };
-  },
-
-  data(){
-    return {
-      source: "",
-      destination: "",
-      busNumber: "",
+      source,
+      destination,
+      busNumber,
+      stopsOptions,
+      filterStops,
+      showItems,
+      bounceImage,
+      swapLocations,
+      searchTickets,
+      // Data refs (static)
       center: { lat: 18.621407276412643, lng: 73.91214447495325 },
       heroImages: ["src/assets/popular/lotus.jpg"],
       destinationItems: [
-        {
-          image: "src/assets/popular/indiagate.jpg",
-          name: "INDIA GATE",
-        },
+        { image: "src/assets/popular/indiagate.jpg", name: "INDIA GATE" },
         { image: "src/assets/popular/lotus.jpg", name: "LOTUS TEMPLE" },
         { image: "src/assets/popular/qutub.jpg", name: "QUTUB MINAR" },
         { image: "src/assets/popular/redfort.jpeg", name: "RED FORT" },
-      ],
-      activeClass: [],
-      showItems: false,
+      ]
     };
-  },
-
-  methods: {
-    bounceImage() {
-      console.log("firing on scroll");
-      const that = this;
-      setTimeout(() => {
-        that.showItems = true;
-      }, 500); // delay 500 ms to begin animation
-    },
-    swapLocations() {
-      const realsource = this.source;
-      this.source = this.destination;
-      this.destination = realsource;
-    },
-  },
+  }
 });
 </script>
 

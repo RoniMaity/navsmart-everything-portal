@@ -35,6 +35,7 @@
         <div v-if="showEmailForm" class="email-form">
           <q-input
             v-model="email"
+            name="email"
             filled
             label="Enter your Email"
             type="email"
@@ -63,6 +64,7 @@
         <div v-if="showPhoneForm" class="phone-form">
           <q-input
             v-model="phone"
+            name="phone"
             filled
             label="Enter your Phone"
             type="tel"
